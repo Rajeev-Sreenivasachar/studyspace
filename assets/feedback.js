@@ -21,7 +21,7 @@
       const response = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Feedback could not be sent.");
-      form.reset(); testFields.hidden = true; status.textContent = "Thank you. Your feedback was sent to the StudySpace team.";
+      form.reset(); testFields.hidden = true; status.textContent = "Thanks. We'll take a look.";
     } catch (error) { status.textContent = error.message || "Feedback could not be sent. Please try again."; }
     finally { submit.disabled = false; }
   };

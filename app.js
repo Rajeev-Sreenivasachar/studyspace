@@ -10,10 +10,10 @@ function siteNav(back = "") {
       </a>
       <button class="mobile-tour" type="button" data-start-tour aria-label="Replay the StudySpace tour">Tour</button>
       <div class="navlinks">
-        <a href="index.html#subjects">My Courses</a>
+        <a href="account.html">Sign in</a>
         <a href="course-library.html">Course Library</a>
-        <a href="planner.html">Planner</a>
-        <a href="study.html">Study This</a>
+        <a href="account.html?mode=signup">Create account</a>
+        <button class="btn small" type="button" data-enter-guest>Continue as guest</button>
         <a href="feedback.html">Feedback</a>
         <details class="nav-more"><summary>More</summary><div><a href="index.html#focus">Focus timer</a><a href="index.html#founder">Team</a><button class="nav-tour" type="button" data-start-tour>Take a tour</button></div></details>
         ${back ? `<a href="${back}">Back</a>` : ""}
@@ -52,6 +52,7 @@ function syncFavicon() {
 }
 
 function loadScript(src, done = () => {}) {
+  if (src.includes('studyspace-core') && globalThis.StudySpace || src.includes('course-library.js') && globalThis.StudySpaceCatalog || src.includes('course-frameworks.js') && globalThis.STUDYSPACE_COURSES || src.includes('middleton-course-library') && globalThis.MIDDLETON_COURSE_LIBRARY || src.includes('full-course-content') && globalThis.STUDYSPACE_LEARNING) return done();
   const existing = document.querySelector(`script[src="${src}"]`);
   if (existing) {
     if (existing.dataset.loaded === "true" || src.includes("course-frameworks") && globalThis.STUDYSPACE_COURSES || src.includes("middleton-course-library") && globalThis.MIDDLETON_COURSE_LIBRARY || src.includes("full-course-content") && globalThis.STUDYSPACE_LEARNING || src.includes("aphg-unit1") && globalThis.APHG_UNIT1 || src.includes("biology-course") && globalThis.BIOLOGY_COURSE || src.includes("algebra2-chapter1") && globalThis.ALGEBRA2_CHAPTER1 || src.includes("studyspace-core") && globalThis.StudySpace) done();
@@ -61,6 +62,7 @@ function loadScript(src, done = () => {}) {
   const script = document.createElement("script");
   script.src = src;
   script.onload = () => { script.dataset.loaded = "true"; done(); };
+  script.onerror = () => { const notice=document.createElement('p');notice.className='v2-notice';notice.textContent='Part of StudySpace could not load. Reconnect and refresh; your saved progress is still on this device.';document.querySelector('main')?.prepend(notice); };
   document.body.appendChild(script);
 }
 
@@ -383,7 +385,7 @@ function closeTour(remember = true) {
   window.removeEventListener("resize", activeTour.reposition);
   document.removeEventListener("keydown", activeTour.onKeydown);
   activeTour = null;
-  if (remember) localStorage.setItem(TOUR_STORAGE_KEY, "complete");
+  if (remember) StudySpaceStorage.setItem(TOUR_STORAGE_KEY, "complete");
 }
 
 function showTourStep(index) {
@@ -454,7 +456,7 @@ function startTour() {
 }
 
 function scheduleWelcomeTour() {
-  if (activeTour || tourScheduled || localStorage.getItem(TOUR_STORAGE_KEY) === "complete") return;
+  if (activeTour || tourScheduled || StudySpaceStorage.getItem(TOUR_STORAGE_KEY) === "complete") return;
   tourScheduled = true;
   const startWhenAiIsReady = attempt => {
     if (document.querySelector(".ssai-toggle") || attempt >= 12) {
@@ -472,7 +474,7 @@ function setupTour() {
     button.addEventListener("click", startTour);
   });
   let courseSetupComplete = false;
-  try { courseSetupComplete = JSON.parse(localStorage.getItem("studyspace-course-setup-v2"))?.onboardingComplete === true; } catch {}
+  try { courseSetupComplete = JSON.parse(StudySpaceStorage.getItem("studyspace-course-setup-v2"))?.onboardingComplete === true; } catch {}
   if (courseSetupComplete) scheduleWelcomeTour();
 }
 
@@ -486,15 +488,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   renderTeam();
   loadPlatform(() => {
-    renderSmartDashboard();
-    upgradeHomeSearch();
-    connectFocusTask();
-  });
-  loadChatbot();
-  setupTour();
-  window.addEventListener("studyspace:courses", event => {
-    renderSmartDashboard();
-    if (event.detail?.onboardingComplete) scheduleWelcomeTour();
+    const modules=['assets/course-library.js?v=5','assets/data/question-bank.js','assets/data/biology-questions.js','assets/practice-v2.js?v=2','assets/learning-v2.js?v=2','assets/app-v2.js?v=2','assets/auth.bundle.js?v=2','assets/sync.js?v=2','assets/account-ui.js?v=2','assets/session-v2.js?v=2'];
+    const next=()=>{const src=modules.shift();if(src)loadScript(src,next);else if(!location.pathname.endsWith('account.html') && !location.search.includes('view=settings'))loadChatbot();};next();
   });
   registerPwa();
 });

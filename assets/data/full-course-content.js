@@ -301,7 +301,7 @@
       if (t.includes("fallac")) return { fact: "A fallacy label matters only when you identify the reasoning move and explain why it weakens support for the conclusion.", example: "Attacking a speaker's personality does not refute the evidence offered for a policy claim.", mistake: "Spotting strong language and naming a fallacy without tracing the argument." };
     }
     const profile = profiles[course.profileId || course.id];
-    return { fact: fallbackFact(course, unit, topic), example: `For ${topic.title}, ${profile.example.charAt(0).toLowerCase()}${profile.example.slice(1)}`, mistake: profile.mistake };
+    return { fact: fallbackFact(course, unit, topic), example: `For ${topic.title}, ${profile.example.charAt(0).toLowerCase()}${profile.example.slice(1)}`, mistake: profile.mistake, templateDerived: true };
   }
 
   function buildLesson(course, unit, topic) {
@@ -319,7 +319,11 @@
       ...anchors.map(term => ({ term, definition: contextualDefinitions[term] || definitions[term] || `A core idea used to reason about ${unit.title.toLowerCase()}.` }))
     ].slice(0, 5);
     return {
-      id: `${course.id}-${topic.id}`, subject: course.id, unit: unit.id, topic: topic.id, title: topic.title,
+        id: `${course.id}-${topic.id}`, subject: course.id, unit: unit.id, topic: topic.id, title: topic.title,
+        templateDerived: Boolean(detail.templateDerived), questionTemplate: true,
+        sourceType: 'studyspace-generated', sourceVersion: course.sources.filter(x => topic.sourceIds.includes(x.id)).map(x => x.version).join('; '),
+        frameworkTags: topic.standardTags || unit.standardTags || [], contentVersion: 2, lastReviewed: null,
+        classAligned: Boolean(unit.classSequence), prerequisites: topic.dependsOn || [], eligibleGrades: course.gradeLevels || [],
       contentStatus: topic.contentStatus || unit.contentStatus || "framework-aligned",
       dependsOn: topic.dependsOn || [], supports: topic.supports || [], relatedConcepts: topic.relatedConcepts || [], standardTags: topic.standardTags || unit.standardTags || [],
       overview: `${sentence(detail.fact)} The goal is not just recognition: you should be able to explain the idea, use ${profile.evidence}, and defend a conclusion.`,
@@ -339,7 +343,7 @@
       questions: [
         { id: `${course.id}-${topic.id}-q1`, prompt: `Which statement best explains ${topic.title}?`, choices: [detail.fact, detail.mistake, `It can be determined without using the source, conditions, or representation.`, `It is only a vocabulary label and has no connection to ${unit.title}.`], answer: 0, explanation: detail.fact, difficulty: "core", cognitiveType: "conceptual", misconception: detail.mistake, provenance: "studyspace-generated", version: 1 },
         { id: `${course.id}-${topic.id}-q2`, prompt: `What is the strongest first move when solving a new ${topic.title} problem?`, choices: [profile.method[0], `Choose the longest answer`, `Ignore the source or representation`, `Assume the conclusion and work backward`], answer: 0, explanation: `${profile.method[0]} keeps the reasoning tied to the actual task.`, difficulty: "core", cognitiveType: "process", misconception: "Starting with an answer-choice shortcut instead of the problem conditions", provenance: "studyspace-generated", version: 1 },
-        { id: `${course.id}-${topic.id}-q3`, prompt: `Which error should you actively avoid in this lesson?`, choices: [detail.mistake, `Showing each important step`, `Checking the answer against evidence`, `Using precise vocabulary in context`], answer: 0, explanation: detail.mistake, difficulty: "application", cognitiveType: "misconception", misconception: detail.mistake, provenance: "studyspace-generated", version: 1 },
+        { id: `${course.id}-${topic.id}-q3`, prompt: `Which error should you avoid when reasoning about ${topic.title}?`, choices: [detail.mistake, `Showing each important step`, `Checking the answer against evidence`, `Using precise vocabulary in context`], answer: 0, explanation: detail.mistake, difficulty: "application", cognitiveType: "misconception", misconception: detail.mistake, provenance: "studyspace-generated", version: 1 },
         { id: `${course.id}-${topic.id}-q4`, prompt: `After reaching an answer about ${topic.title}, what should you do next?`, choices: [profile.method[3], `Delete the work`, `Add an unrelated fact`, `Treat the first result as universally true`], answer: 0, explanation: `${profile.method[3]} turns a result into a defensible conclusion.`, difficulty: "application", cognitiveType: "evaluation", misconception: "Treating the first result as universally true", provenance: "studyspace-generated", version: 1 }
       ],
       sources: topic.sourceIds

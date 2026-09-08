@@ -6,7 +6,7 @@
 
   function populateCourses() {
     const select = document.querySelector("#assessmentSubject");
-    const setup = (() => { try { return JSON.parse(localStorage.getItem("studyspace-course-setup-v2")); } catch { return null; } })();
+    const setup = (() => { try { return JSON.parse(StudySpaceStorage.getItem("studyspace-course-setup-v2")); } catch { return null; } })();
     const selected = new Set(setup?.selectedCourses || []);
     const all = globalThis.MIDDLETON_COURSE_LIBRARY?.list?.() || globalThis.STUDYSPACE_COURSES?.list?.() || [];
     const courses = all.filter(course => !selected.size || selected.has(course.id));

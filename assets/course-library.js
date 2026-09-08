@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  if (globalThis.StudySpaceCatalog) return;
   const STATE_KEY = "studyspace-course-setup-v2";
   const LEGACY_KEY = "studyspace-my-courses-v1";
   const library = globalThis.MIDDLETON_COURSE_LIBRARY;
@@ -22,16 +23,16 @@
 
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STATE_KEY));
+      const saved = JSON.parse(StudySpaceStorage.getItem(STATE_KEY));
       if (saved && typeof saved === "object") return normalize(saved);
     } catch {}
     try {
-      const legacyText = localStorage.getItem(LEGACY_KEY);
+      const legacyText = StudySpaceStorage.getItem(LEGACY_KEY);
       if (legacyText !== null) {
         const legacy = JSON.parse(legacyText);
         if (Array.isArray(legacy)) {
           const migrated = normalize({ onboardingComplete: true, selectedCourses: legacy });
-          localStorage.setItem(STATE_KEY, JSON.stringify(migrated));
+          StudySpaceStorage.setItem(STATE_KEY, JSON.stringify(migrated));
           return migrated;
         }
       }
@@ -41,8 +42,8 @@
 
   function saveState(next, notify = true) {
     const saved = normalize(next);
-    localStorage.setItem(STATE_KEY, JSON.stringify(saved));
-    localStorage.setItem(LEGACY_KEY, JSON.stringify(saved.selectedCourses));
+    StudySpaceStorage.setItem(STATE_KEY, JSON.stringify(saved));
+    StudySpaceStorage.setItem(LEGACY_KEY, JSON.stringify(saved.selectedCourses));
     if (notify) window.dispatchEvent(new CustomEvent("studyspace:courses", { detail: saved }));
     return saved;
   }
@@ -236,5 +237,5 @@
   globalThis.StudySpaceCatalog = { state, read, write, toggle, isMine, route, renderHome, renderLibrary, openSetup };
   renderHome();
   renderLibrary();
-  if (!state().onboardingComplete && document.querySelector("#subjectCards")) requestAnimationFrame(() => openSetup(false));
+  if (!state().onboardingComplete && document.querySelector("#subjectCards") && globalThis.StudySpaceIdentity?.mode !== 'public') requestAnimationFrame(() => openSetup(false));
 })();

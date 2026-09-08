@@ -1,5 +1,8 @@
-const CACHE = "studyspace-shell-v22";
+const CACHE = "studyspace-shell-v23";
 const CORE = [
+  'workspace.html', 'account.html', 'session.html', 'assets/storage-v2.js?v=2', 'assets/app-v2.css?v=2',
+  'assets/app-v2.js?v=2', 'assets/auth.bundle.js?v=2', 'assets/account-ui.js?v=2', 'assets/sync.js?v=2',
+  'assets/learning-v2.js?v=2', 'assets/practice-v2.js?v=2', 'assets/session-v2.js?v=2', 'app.js?v=20', 'styles.css?v=20',
   "./", "index.html", "offline.html", "styles.css?v=15", "app.js?v=18", "manifest.webmanifest",
   "assets/favicon.svg", "assets/chatbot.css?v=1", "assets/chatbot.js?v=3", "assets/studyspace-core.js?v=4",
   "assets/data/course-frameworks.js?v=4", "assets/data/middleton-course-library.js?v=2", "assets/data/full-course-content.js?v=5", "assets/course-framework-ui.js?v=4", "assets/course-runtime.js?v=5", "assets/course-library.js?v=4", "styles.css?v=15",
@@ -32,6 +35,10 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(fetch(request).then(response => { if(response.ok) caches.open(CACHE).then(cache => cache.put(request,response.clone())); return response; }).catch(() => caches.match(request)));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then(response => {
       const copy = response.clone();

@@ -181,7 +181,7 @@ assert.ok(middletonLessonCount >= 3000, "The verified Middleton library should e
 assert.match(learning.lesson("ap-biology", "1", "1.1").overview, /Water is polar.*forms hydrogen bonds/, "Representative AP lessons need course-specific factual instruction, not a generic shell");
 
 const core = readFileSync(join(root, "assets/studyspace-core.js"), "utf8");
-assert.match(core, /version:\s*4/, "Shared storage schema should be version 4");
+assert.match(core, /version:\s*5/, "Shared storage schema should be version 5");
 assert.match(core, /function migrateV2/, "Shared storage should migrate existing version-1 progress");
 assert.match(core, /function migrateV3/, "Shared storage should migrate existing version-2 progress");
 assert.match(core, /function migrateV4/, "Shared storage should add adaptive fields without deleting legacy progress");

@@ -9,7 +9,7 @@
 
   function populateSubjects() {
     const select = document.querySelector("#importSubject");
-    const setup = (() => { try { return JSON.parse(localStorage.getItem("studyspace-course-setup-v2")); } catch { return null; } })();
+    const setup = (() => { try { return JSON.parse(StudySpaceStorage.getItem("studyspace-course-setup-v2")); } catch { return null; } })();
     const selected = new Set(setup?.selectedCourses || []);
     const courses = (globalThis.STUDYSPACE_COURSES?.list?.() || []).filter(course => !selected.size || selected.has(course.id));
     select.innerHTML = `${courses.map(course => `<option value="${escape(course.id)}">${escape(course.title)}</option>`).join("")}<option value="General">General</option>`;

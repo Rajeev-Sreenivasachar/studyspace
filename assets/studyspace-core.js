@@ -1,5 +1,6 @@
 (function () {
   "use strict";
+  if (globalThis.StudySpace) return;
   const STORAGE_KEY = "studyspace-app-v1";
   const MAX_ATTEMPTS = 60;
   const MAX_SETS = 40;
@@ -7,7 +8,7 @@
 
   function defaults() {
     return {
-      version: 4,
+      version: 5,
       assessments: [],
       planTasks: [],
       quizAttempts: [],
@@ -38,7 +39,7 @@
     return {
       ...base,
       ...candidate,
-      version: 4,
+      version: 5,
       assessments: Array.isArray(candidate.assessments) ? candidate.assessments : [],
       planTasks: Array.isArray(candidate.planTasks) ? candidate.planTasks : [],
       quizAttempts: Array.isArray(candidate.quizAttempts) ? candidate.quizAttempts.slice(-MAX_ATTEMPTS) : [],
@@ -59,7 +60,15 @@
     };
   }
 
-  let state = normalize(safeParse(localStorage.getItem(STORAGE_KEY), null));
+  const rawState = StudySpaceStorage.getItem(STORAGE_KEY);
+  const originalState = safeParse(rawState, null);
+  let recoveryNeeded = Boolean(rawState && (!originalState || typeof originalState !== 'object' || Array.isArray(originalState) || originalState.version > 5));
+  if (rawState && !recoveryNeeded && (originalState.version || 1) < 5) {
+    try { StudySpaceStorage.setItem('studyspace-backup-before-v5', rawState); }
+    catch { recoveryNeeded = true; }
+  }
+  let state = normalize(recoveryNeeded ? null : originalState);
+  state.meta.migratedV5 = true;
 
   function migrateV2() {
     if (state.meta.migratedV2) return;
@@ -138,8 +147,9 @@
   }
 
   function save() {
+    if (recoveryNeeded) return false;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      StudySpaceStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       window.dispatchEvent(new CustomEvent("studyspace:data", { detail: snapshot() }));
     } catch (error) {
       console.warn("StudySpace could not save local progress.", error?.name || "StorageError");
@@ -149,6 +159,8 @@
   function snapshot() { return JSON.parse(JSON.stringify(state)); }
 
   function update(mutator) {
+    const latest = safeParse(StudySpaceStorage.getItem(STORAGE_KEY), null);
+    if (!recoveryNeeded && latest && latest.version <= 5) state = normalize(latest);
     mutator(state);
     state = normalize(state);
     save();
@@ -179,8 +191,8 @@
 
   function migrateLegacy() {
     if (state.meta.migratedLegacy) return;
-    const legacyFlash = safeParse(localStorage.getItem("studyspace-aphg-flashcards"), null);
-    const legacyQuiz = safeParse(localStorage.getItem("studyspace-aphg-quiz-history"), null);
+    const legacyFlash = safeParse(StudySpaceStorage.getItem("studyspace-aphg-flashcards"), null);
+    const legacyQuiz = safeParse(StudySpaceStorage.getItem("studyspace-aphg-quiz-history"), null);
     update(data => {
       if (legacyFlash && typeof legacyFlash === "object") {
         Object.entries(legacyFlash).forEach(([id, status]) => {
@@ -210,7 +222,7 @@
         correct: (current.correct || 0) + (status === "mastered" ? 1 : 0),
         updatedAt: new Date().toISOString()
       };
-      setReview(data, { id: `card:${term.id}`, kind: "flashcard", subject: term.subject || data.flashcardMastery[term.id].subject, unit: term.unit || null, topic: term.topic || null, itemId: term.id, quality: status === "mastered" ? 4 : 1 });
+      setReview(data, { id: `card:${term.id}`, kind: "flashcard", subject: term.subject || data.flashcardMastery[term.id].subject, unit: typeof term.unit === 'object' ? term.unit?.id : term.unit || null, topic: term.topic || null, itemId: term.id, quality: term.reviewQuality || (status === "mastered" ? 4 : 2) });
       addRecent(data, { id: `flashcards:${data.flashcardMastery[term.id].subject}:${term.topic || "general"}`, type: "flashcards", subject: data.flashcardMastery[term.id].subject, unit: term.unit || null, topic: term.topic || null, title: term.term || "Flashcards" });
     });
   }
@@ -230,6 +242,7 @@
         createdAt: attempt.createdAt || new Date().toISOString(),
         results: attempt.results.slice(0, 60).map(result => ({ ...result, subject: attempt.subject || "aphg" }))
       };
+      if (data.quizAttempts.some(item => item.id === normalizedAttempt.id)) return;
       data.quizAttempts.push(normalizedAttempt);
       data.quizAttempts = data.quizAttempts.slice(-MAX_ATTEMPTS);
       normalizedAttempt.results.forEach(result => {
@@ -244,6 +257,7 @@
           questionType: result.questionType || result.type || "practice",
           relatedTerms: Array.isArray(result.relatedTerms) ? result.relatedTerms : [],
           correct: (current.correct || 0) + (isCorrect ? 1 : 0),
+          weightedCorrect: (current.weightedCorrect ?? current.correct ?? 0) + (isCorrect ? Math.max(.3, (result.confidence === 'guessed' ? .65 : result.confidence === 'partial' ? .85 : 1) - (Number(result.hintsUsed) || 0) * .15) : 0),
           total: (current.total || 0) + 1,
           recent: [...(current.recent || []), isCorrect].slice(-8),
           lastAnsweredAt: normalizedAttempt.createdAt
@@ -268,7 +282,7 @@
         else data.mistakes.forEach(item => {
           if (item.subject === normalizedAttempt.subject && !item.laterCorrected && (item.questionId === result.questionId || item.concept === result.concept)) item.laterCorrected = true;
         });
-        setReview(data, { id: `concept:${normalizedAttempt.subject}:${normalizedAttempt.unit}:${result.topic || result.concept || result.questionId}`, kind: "concept", subject: normalizedAttempt.subject, unit: normalizedAttempt.unit, topic: result.topic || null, itemId: result.concept || result.questionId, quality: isCorrect ? 4 : 1 });
+        setReview(data, { id: `concept:${normalizedAttempt.subject}:${normalizedAttempt.unit}:${result.topic || result.concept || result.questionId}`, kind: "concept", subject: normalizedAttempt.subject, unit: normalizedAttempt.unit, topic: result.topic || null, itemId: result.concept || result.questionId, quality: isCorrect ? (result.confidence === 'guessed' || result.hintsUsed ? 2 : 4) : 1 });
       });
       data.mistakes = data.mistakes.slice(-MAX_MISTAKES);
       addRecent(data, { id: `quiz:${normalizedAttempt.subject}:${normalizedAttempt.unit}:${normalizedAttempt.topic || "mixed"}`, type: "quiz", subject: normalizedAttempt.subject, unit: normalizedAttempt.unit, topic: normalizedAttempt.topic, title: `${normalizedAttempt.mode} quiz`, score: normalizedAttempt.percentage });
@@ -279,7 +293,7 @@
     const subject = unit?.subjectKey || (unit?.id?.startsWith("biology") ? "biology" : "aphg");
     const questionRecords = Object.values(state.questionPerformance).filter(item => item.topic === topicId && (item.subject === subject || subject === "aphg" && !item.subject));
     const quizTotal = questionRecords.reduce((sum, item) => sum + (item.total || 0), 0);
-    const quizCorrect = questionRecords.reduce((sum, item) => sum + (item.correct || 0), 0);
+    const quizCorrect = questionRecords.reduce((sum, item) => sum + (item.weightedCorrect ?? item.correct ?? 0), 0);
     const recent = questionRecords.flatMap(item => item.recent || []).slice(-12);
     const topicTerms = unit?.termsForTopic ? unit.termsForTopic(topicId) : [];
     const cardRecords = topicTerms.map(term => state.flashcardMastery[term.id]).filter(Boolean);
@@ -303,8 +317,7 @@
     const timestamps = [...questionRecords.map(item => item.lastAnsweredAt), ...cardRecords.map(item => item.updatedAt)].filter(Boolean).map(value => new Date(value).getTime()).filter(Number.isFinite);
     const newest = timestamps.length ? Math.max(...timestamps) : Date.now();
     const ageDays = Math.max(0, (Date.now() - newest) / 86400000);
-    const decay = ageDays <= 14 ? 1 : Math.max(.78, 1 - (ageDays - 14) * .004);
-    const score = Math.round((weighted / weight) * 100 * decay);
+    const score = Math.round((weighted / weight) * 100);
     const label = subject !== "aphg" ? (score >= 90 ? "Mastered" : score >= 80 ? "Strong" : score >= 60 ? "Developing" : "Learning") : (score >= 80 ? "Strong" : score >= 60 ? "Developing" : "Weak");
     return { topic: topicId, score, label, evidence, quizTotal, cardSeen, ageDays: Math.round(ageDays), needsRefresh: ageDays >= 21 };
   }
@@ -388,7 +401,7 @@
   function quickStudy(courseId, minutes = 10) {
     const next = nextBestStep(courseId);
     if (!next) return null;
-    return { ...next, minutes: Math.max(5, Math.min(20, Number(minutes) || 10)), actions: ["Recall the idea before opening notes", "Answer two or three targeted questions", "Explain one correction in your own words"] };
+    return { ...next, minutes: Math.max(5, Math.min(45, Number(minutes) || 10)), actions: ["Recall the idea before opening notes", "Answer targeted questions", "Explain one correction in your own words"] };
   }
 
   function weeklyReview() {
@@ -432,17 +445,24 @@
   }
 
   function exportBackup() {
-    return JSON.stringify({ schema: "studyspace-backup", version: 1, exportedAt: new Date().toISOString(), appState: snapshot(), courseSetup: safeParse(localStorage.getItem("studyspace-course-setup-v2"), null), chats: Object.fromEntries(Object.keys(localStorage).filter(key => key.startsWith("studyspace-chat")).map(key => [key, safeParse(localStorage.getItem(key), null)])) }, null, 2);
+    return JSON.stringify({ schema: "studyspace-backup", version: 1, exportedAt: new Date().toISOString(), appState: snapshot(), courseSetup: safeParse(StudySpaceStorage.getItem("studyspace-course-setup-v2"), null), chats: Object.fromEntries(Object.keys(StudySpaceStorage).filter(key => key.startsWith("studyspace-chat")).map(key => [key, safeParse(StudySpaceStorage.getItem(key), null)])) }, null, 2);
   }
 
   function importBackup(value) {
     const parsed = typeof value === "string" ? safeParse(value, null) : value;
     if (!parsed || parsed.schema !== "studyspace-backup" || parsed.version !== 1 || !parsed.appState || typeof parsed.appState !== "object") throw new Error("This is not a valid StudySpace backup file.");
+    if (parsed.appState.version > 5 || Array.isArray(parsed.appState)) throw new Error('This backup needs a supported StudySpace version.');
+    const walk = value => { if (!value || typeof value !== 'object') return; Object.keys(value).forEach(key => { if (['__proto__', 'prototype', 'constructor'].includes(key)) throw new Error('Unsafe backup field.'); walk(value[key]); }); };
+    walk(parsed);
+    if (JSON.stringify(parsed).length > 5000000) throw new Error('Backup is too large.');
+    for (const field of ['assessments','planTasks','quizAttempts','studySets','notes','studySessions','mistakes','bookmarks','studyQueue','recentStudy','diagnostics']) if (parsed.appState[field] !== undefined && !Array.isArray(parsed.appState[field])) throw new Error('Invalid backup structure.');
+    StudySpaceStorage.setItem(`studyspace-backup-before-import:${Date.now()}`, StudySpaceStorage.getItem(STORAGE_KEY) || '{}');
+    recoveryNeeded = false;
     state = normalize(parsed.appState);
     state.meta.importedAt = new Date().toISOString();
     save();
-    if (parsed.courseSetup && typeof parsed.courseSetup === "object") localStorage.setItem("studyspace-course-setup-v2", JSON.stringify(parsed.courseSetup));
-    if (parsed.chats && typeof parsed.chats === "object") Object.entries(parsed.chats).forEach(([key, item]) => { if (key.startsWith("studyspace-chat") && item != null) localStorage.setItem(key, JSON.stringify(item)); });
+    if (parsed.courseSetup && typeof parsed.courseSetup === "object") StudySpaceStorage.setItem("studyspace-course-setup-v2", JSON.stringify(parsed.courseSetup));
+    if (parsed.chats && typeof parsed.chats === "object") Object.entries(parsed.chats).forEach(([key, item]) => { if (key.startsWith("studyspace-chat") && item != null) StudySpaceStorage.setItem(key, JSON.stringify(item)); });
     return snapshot();
   }
 
@@ -495,7 +515,7 @@
     const candidates = learningCourse ? learningCourse.units.flatMap(courseUnit => courseUnit.lessons.map(lesson => ({ courseUnit, lesson }))) : [];
     const scoped = requestedIds.length ? candidates.filter(item => requestedIds.some(id => item.lesson.topic === id || item.courseUnit.id === id)) : candidates;
     const measured = scoped.map(item => ({ ...item, mastery: conceptMastery(course?.id, item.lesson.title) })).sort((a, b) => (a.mastery.score ?? 101) - (b.mastery.score ?? 101));
-    const priority = measured.length ? measured : (unit?.topics || []).map(topicItem => ({ lesson: { topic: topicItem.id, title: topicItem.title }, mastery: topicMastery(topicItem.id, unit) }));
+    const priority = measured.length ? measured : [];
     const sessions = Math.min(Math.max(days + 1, 1), 7);
     const labels = days === 0 ? ["Today"] : days === 1 ? ["Today", "Tomorrow"] : ["Today", "Next session", "Midway check", "Two days before", "Day before", "Night before", "Test day warm-up"];
     const tasks = [];
@@ -662,6 +682,7 @@
   migrateLegacy();
   globalThis.StudySpace = {
     storageKey: STORAGE_KEY,
+    get recoveryNeeded() { return recoveryNeeded; },
     get state() { return snapshot(); },
     save,
     update,
