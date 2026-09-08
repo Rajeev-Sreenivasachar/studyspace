@@ -1,7 +1,7 @@
 (async function(){
   if(!location.pathname.endsWith('account.html'))return;
   const root=document.querySelector('main'),auth=StudySpaceAuth,esc=StudySpace.escapeHtml;
-  root.innerHTML='<div class="v2-panel v2-auth"><h1>Checking your account…</h1><p>Your saved study progress is on this device.</p><a href="index.html">Back home</a></div>';
+  root.innerHTML='<div class="v2-panel v2-auth"><h1>Checking your account…</h1><p>Connecting securely to your StudySpace account.</p><a href="index.html">Back home</a></div>';
   await auth.ready;
   let mode=new URLSearchParams(location.search).get('mode')||'signin';
   if(auth.recovery)mode='reset';

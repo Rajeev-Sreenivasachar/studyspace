@@ -3,7 +3,8 @@
   const storage=window.StudySpaceStorage, key='studyspace-sync-v2';
   let meta={revision:0,dirty:false}, applying=false, running=false, timer, retry=0;
   try {meta={...meta,...JSON.parse(storage.getItem(key)||'{}')};} catch {}
-  const api=window.StudySpaceSync={status:'Local only',conflict:null};
+  const isGuest=()=>window.StudySpaceIdentity?.mode==='guest';
+  const api=window.StudySpaceSync={status:isGuest()?'Guest mode':'Checking sync…',conflict:null};
   const stamp=()=>new Date().toISOString();
   function validate(doc) {
     if(!doc||doc.schemaVersion!==5||!doc.appState||typeof doc.appState!=='object'||Array.isArray(doc.appState)||JSON.stringify(doc).length>5000000) throw new Error('Unsupported or oversized study backup.');
@@ -48,7 +49,7 @@
   api.flush=async()=>{
     const auth=window.StudySpaceAuth;
     if(running||applying||api.conflict||!auth?.session||auth.session.user.id!==StudySpaceIdentity.owner)return;
-    if(!navigator.onLine){status('Offline · saved on this device');return;}
+    if(!navigator.onLine){status(isGuest()?'Guest mode':'Offline');return;}
     running=true;
     try{
       const {data:row,error}=await auth.client.from('studyspace_state').select('revision,document').eq('user_id',auth.session.user.id).maybeSingle();
@@ -66,8 +67,8 @@
         if(saveError){meta.dirty=true;throw saveError;}
         meta.revision=Number((Array.isArray(data)?data[0]:data).revision);saveMeta();
       }
-      retry=0;status('Saved');
-    }catch(error){meta.dirty=true;saveMeta();status('Sync problem · progress kept on this device');if(retry<5){clearTimeout(timer);timer=setTimeout(api.flush,Math.min(60000,2000*2**retry++));}}
+      retry=0;status('Cloud saved');
+    }catch(error){meta.dirty=true;saveMeta();status('Sync paused');if(retry<5){clearTimeout(timer);timer=setTimeout(api.flush,Math.min(60000,2000*2**retry++));}}
     finally{running=false;}
   };
   api.resolve=async choice=>{
@@ -85,7 +86,7 @@
   };
   const changed=()=>{if(applying)return;meta.dirty=true;saveMeta();clearTimeout(timer);timer=setTimeout(api.flush,1000);};
   window.addEventListener('studyspace:data',changed);window.addEventListener('studyspace:courses',changed);
-  window.addEventListener('online',()=>{retry=0;api.flush();});window.addEventListener('offline',()=>status('Offline · saved on this device'));
+  window.addEventListener('online',()=>{retry=0;if(isGuest())status('Guest mode');else api.flush();});window.addEventListener('offline',()=>status(isGuest()?'Guest mode':'Offline'));
   window.addEventListener('focus',()=>api.flush());
   window.addEventListener('studyspace:auth-ready',()=>api.flush());
   window.addEventListener('storage',event=>{if(event.key==='studyspace-owner-v2')location.reload();});
