@@ -1,6 +1,6 @@
-const CACHE = "studyspace-shell-v24";
+const CACHE = "studyspace-shell-v25";
 const CORE = [
-  'workspace.html', 'account.html', 'session.html', 'assets/storage-v2.js?v=2', 'assets/app-v2.css?v=3',
+  'workspace.html', 'account.html', 'session.html', 'assets/storage-v2.js?v=2', 'assets/app-v2.css?v=4',
   'assets/app-v2.js?v=3', 'assets/auth.bundle.js?v=2', 'assets/account-ui.js?v=3', 'assets/sync.js?v=3',
   'assets/learning-v2.js?v=2', 'assets/practice-v2.js?v=2', 'assets/session-v2.js?v=2', 'app.js?v=20', 'styles.css?v=20',
   "./", "index.html", "offline.html", "styles.css?v=15", "app.js?v=18", "manifest.webmanifest",

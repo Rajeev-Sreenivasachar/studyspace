@@ -1,6 +1,6 @@
 html:root{--bg:#080d1b;--surface:#0e192c;--surface-hover:#12203a;--sidebar:#091323;--border:rgba(120,160,220,.16);--text:#f7f9ff;--muted:#a9b5cc;--accent:#7dd3fc;--radius:18px;--space:24px;--sidebar-width:244px;--content-width:1520px;--shadow:0 12px 35px rgba(0,0,0,.18);--motion:160ms ease}
 body.app-mode{background:var(--bg);color:var(--text);padding-bottom:28px}
-.app-mode>.wrap{max-width:none;margin:0;padding:32px 40px 0 calc(var(--sidebar-width) + 40px)}
+.app-mode>.wrap{width:100%;max-width:none;margin:0;padding:32px 40px 0 calc(var(--sidebar-width) + 40px)}
 .app-mode main{width:100%;max-width:var(--content-width);margin:auto;min-width:0}
 .app-mode [data-footer]{max-width:var(--content-width);margin:0 auto}.app-mode footer{font-size:12px;padding:28px 0;opacity:.7}
 .app-mode .page-head,.app-mode .course-hero{padding-top:24px}.app-mode h1{font-size:clamp(30px,3.3vw,46px);letter-spacing:-1.5px;line-height:1.15}
