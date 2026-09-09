@@ -25,10 +25,12 @@
     const active=href=>new URL(href,location.href).pathname===location.pathname&&(new URL(href,location.href).search===location.search||href==='index.html'&&isHome)?' aria-current="page"':'';
     const nav=document.querySelector('[data-nav]');if(nav)nav.innerHTML=`<a class="skip" href="#main">Skip to content</a><aside class="app-sidebar"><a class="brand" href="index.html"><span class="logo">S</span><span>StudySpace</span></a><nav aria-label="StudySpace">${groups.map(([label,items])=>`<div class="app-nav-group"><span>${label}</span>${items.map(([name,href,glyph])=>`<a href="${href}"${active(href)}>${icon(glyph)}${name}</a>`).join('')}</div>`).join('')}</nav><div class="app-account"><a href="feedback.html">Feedback</a><a href="${route('updates')}">What's New</a><a href="account.html" data-account-label>${icon('account')}Account</a><a href="${route('settings')}">Settings</a><button data-export>Export Data</button></div></aside><nav class="app-bottom" aria-label="Mobile navigation">${[['Home','index.html','home'],['Courses',route('courses'),'courses'],['Study','study.html','study'],['Progress',route('progress'),'progress']].map(([name,href,glyph])=>`<a href="${href}"${active(href)}>${icon(glyph)}${name}</a>`).join('')}<button data-more>${icon('more')}More</button></nav>`;
     document.querySelector('.app-topbar')?.remove();
-    const top=document.createElement('div');top.className='app-topbar';const ids=mine();
-    top.innerHTML=`<button data-search>Search StudySpace <kbd>Ctrl K</kbd></button>${ids.length?`<label class="sr-only" for="courseSwitcher">Switch course</label><select id="courseSwitcher"><option value="">My Courses</option>${ids.map(x=>`<option value="${esc(x.id)}" ${document.body.dataset.subject===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select>`:''}<span class="v2-status" data-sync-status></span>`;
-    document.querySelector('main')?.before(top);
-    top.querySelector('button').onclick=search;top.querySelector('select')?.addEventListener('change',e=>{if(e.target.value)location.assign(`subject.html?s=${encodeURIComponent(e.target.value)}`);});
+    if(!location.pathname.endsWith('account.html')){
+      const top=document.createElement('div');top.className='app-topbar';const ids=mine();
+      top.innerHTML=`<button data-search>Search StudySpace <kbd>Ctrl K</kbd></button>${ids.length?`<label class="sr-only" for="courseSwitcher">Switch course</label><select id="courseSwitcher"><option value="">My Courses</option>${ids.map(x=>`<option value="${esc(x.id)}" ${document.body.dataset.subject===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select>`:''}<span class="v2-status" data-sync-status></span>`;
+      document.querySelector('main')?.before(top);
+      top.querySelector('button').onclick=search;top.querySelector('select')?.addEventListener('change',e=>{if(e.target.value)location.assign(`subject.html?s=${encodeURIComponent(e.target.value)}`);});
+    }
     document.querySelector('[data-export]').onclick=download;
     document.querySelector('[data-more]').onclick=()=>modal('More',groups.slice(2).flatMap(x=>x[1]).concat([['Feedback','feedback.html'],["What's New",route('updates')],['Account','account.html'],['Settings',route('settings')],['Course Library','course-library.html']]).map(([name,href])=>`<a class="v2-row" href="${href}">${esc(name)}</a>`).join(''));
   }
