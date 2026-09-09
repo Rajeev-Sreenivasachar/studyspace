@@ -7,6 +7,7 @@
   const courses = globalThis.MIDDLETON_COURSE_LIBRARY?.list?.() || globalThis.STUDYSPACE_COURSES?.list?.() || [];
   courseSelect.insertAdjacentHTML("beforeend", courses.map(course => `<option value="${esc(course.id)}">${esc(course.title)}</option>`).join(""));
   const params = new URLSearchParams(location.search);
+  if (params.get("type") && [...document.querySelector("#feedbackType").options].some(option => option.value === params.get("type"))) document.querySelector("#feedbackType").value = params.get("type");
   if (params.get("course") && [...courseSelect.options].some(option => option.value === params.get("course"))) courseSelect.value = params.get("course");
   document.querySelector("#feedbackTopic").value = params.get("topic") || "";
   document.querySelector("#feedbackContext").value = JSON.stringify({ sourcePage: params.get("from") || document.referrer || "direct", path: params.get("path") || "", pageTitle: params.get("title") || "", questionId: params.get("question") || "" }).slice(0, 1200);

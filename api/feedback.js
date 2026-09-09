@@ -1,7 +1,7 @@
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 5;
 const buckets = globalThis.__studySpaceFeedbackBuckets || (globalThis.__studySpaceFeedbackBuckets = new Map());
-const TYPES = new Set(["Missing unit/topic", "Add detail", "Incorrect info", "Practice/quiz problem", "Upcoming test", "Class content update", "Website bug", "Feature idea", "Other"]);
+const TYPES = new Set(["Website review", "Missing unit/topic", "Add detail", "Incorrect info", "Practice/quiz problem", "Upcoming test", "Class content update", "Website bug", "Feature idea", "Other"]);
 
 function respond(res, status, payload) { res.status(status).setHeader("Content-Type", "application/json; charset=utf-8"); res.setHeader("Cache-Control", "no-store"); return res.json(payload); }
 function clean(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }

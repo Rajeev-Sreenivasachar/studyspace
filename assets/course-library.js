@@ -142,6 +142,10 @@
     document.body.classList.add("setup-open");
 
     const close = () => { modal.remove(); document.body.classList.remove("setup-open"); };
+    const dismiss = () => {
+      if (!editing) saveState({ ...current, onboardingComplete: true });
+      close();
+    };
     const finish = () => {
       saveState({ version: 2, onboardingComplete: true, studentGrade: grade, selectedCourses: [...draft] });
       close();
@@ -153,16 +157,16 @@
     const render = () => {
       const progress = `<div class="setup-progress" aria-label="Setup step ${step} of 3"><span class="${step >= 1 ? "active" : ""}">1</span><i></i><span class="${step >= 2 ? "active" : ""}">2</span><i></i><span class="${step >= 3 ? "active" : ""}">3</span></div>`;
       if (step === 1) {
-        modal.innerHTML = `<div class="setup-shell"><div class="setup-top"><span class="logo" aria-hidden="true">S</span>${editing ? `<button class="setup-close" type="button" aria-label="Close course settings">×</button>` : ""}</div>${progress}<div class="eyebrow">Welcome to StudySpace</div><h1>Choose your grade.</h1><p class="lead">Your grade helps organize the Course Library. It never removes courses or progress.</p><div class="grade-choice">${["9", "10", "11", "12"].map(value => `<button type="button" data-setup-grade="${value}" class="${grade === value ? "selected" : ""}"><strong>${value}</strong><span>${gradeLabel(value)}</span></button>`).join("")}</div><div class="setup-actions"><span></span><button class="btn primary" type="button" data-setup-next ${grade ? "" : "disabled"}>Continue →</button></div></div>`;
+        modal.innerHTML = `<div class="setup-shell"><div class="setup-top"><span class="logo" aria-hidden="true">S</span><button class="setup-close" type="button" aria-label="Close course settings">×</button></div>${progress}<div class="eyebrow">Welcome to StudySpace</div><h1>Choose your grade.</h1><p class="lead">Your grade helps organize the Course Library. It never removes courses or progress.</p><div class="grade-choice">${["9", "10", "11", "12"].map(value => `<button type="button" data-setup-grade="${value}" class="${grade === value ? "selected" : ""}"><strong>${value}</strong><span>${gradeLabel(value)}</span></button>`).join("")}</div><div class="setup-actions"><span></span><button class="btn primary" type="button" data-setup-next ${grade ? "" : "disabled"}>Continue →</button></div></div>`;
       } else if (step === 2) {
         const choices = library.list().filter(course => course.gradeLevels.includes(grade));
-        modal.innerHTML = `<div class="setup-shell setup-wide"><div class="setup-top"><button class="setup-back-link" type="button" data-setup-back>← Change grade</button>${editing ? `<button class="setup-close" type="button" aria-label="Close course settings">×</button>` : ""}</div>${progress}<div class="eyebrow">${gradeLabel(grade)}</div><h1>Choose your courses.</h1><p class="lead">Select the classes you take now. You can edit this list anytime.</p><div class="setup-selection-summary"><strong>${countLabel(draft.size)} selected</strong><button type="button" data-clear-selection>Clear selection</button></div><div class="setup-course-groups">${grouped(choices).map(([name, items]) => `<section><h2>${esc(name)}</h2><div>${items.map(course => selectionCard(course, draft)).join("")}</div></section>`).join("")}</div><div class="setup-actions"><button class="btn" type="button" data-setup-back>Back</button><button class="btn primary" type="button" data-setup-next>Review ${draft.size ? countLabel(draft.size) : "selection"} →</button></div></div>`;
+        modal.innerHTML = `<div class="setup-shell setup-wide"><div class="setup-top"><button class="setup-back-link" type="button" data-setup-back>← Change grade</button><button class="setup-close" type="button" aria-label="Close course settings">×</button></div>${progress}<div class="eyebrow">${gradeLabel(grade)}</div><h1>Choose your courses.</h1><p class="lead">Select the classes you take now. You can edit this list anytime.</p><div class="setup-selection-summary"><strong>${countLabel(draft.size)} selected</strong><button type="button" data-clear-selection>Clear selection</button></div><div class="setup-course-groups">${grouped(choices).map(([name, items]) => `<section><h2>${esc(name)}</h2><div>${items.map(course => selectionCard(course, draft)).join("")}</div></section>`).join("")}</div><div class="setup-actions"><button class="btn" type="button" data-setup-back>Back</button><button class="btn primary" type="button" data-setup-next>Review ${draft.size ? countLabel(draft.size) : "selection"} →</button></div></div>`;
       } else {
         const selected = [...draft].map(id => library.course(id)).filter(Boolean);
-        modal.innerHTML = `<div class="setup-shell"><div class="setup-top"><button class="setup-back-link" type="button" data-setup-back>← Edit selection</button>${editing ? `<button class="setup-close" type="button" aria-label="Close course settings">×</button>` : ""}</div>${progress}<div class="eyebrow">Your Courses · ${gradeLabel(grade)}</div><h1>${selected.length ? "Your dashboard is ready." : "Continue with an empty dashboard?"}</h1><p class="lead">${selected.length ? "These courses will appear in My Courses." : "You can add courses later from the Course Library."}</p><div class="setup-review">${selected.length ? selected.map(course => `<article><span class="course-icon" aria-hidden="true">${course.icon || "📚"}</span><div><strong>${esc(course.title)}</strong><small>${courseLine(course)}</small></div><button type="button" data-remove-draft="${esc(course.id)}" aria-label="Remove ${esc(course.title)}">×</button></article>`).join("") : `<div class="empty-state"><p>No courses selected.</p></div>`}</div><div class="setup-actions"><button class="btn" type="button" data-setup-back>Back</button><button class="btn primary" type="button" data-finish-setup>${selected.length ? "Finish Setup" : "Continue without courses"}</button></div></div>`;
+        modal.innerHTML = `<div class="setup-shell"><div class="setup-top"><button class="setup-back-link" type="button" data-setup-back>← Edit selection</button><button class="setup-close" type="button" aria-label="Close course settings">×</button></div>${progress}<div class="eyebrow">Your Courses · ${gradeLabel(grade)}</div><h1>${selected.length ? "Your dashboard is ready." : "Continue with an empty dashboard?"}</h1><p class="lead">${selected.length ? "These courses will appear in My Courses." : "You can add courses later from the Course Library."}</p><div class="setup-review">${selected.length ? selected.map(course => `<article><span class="course-icon" aria-hidden="true">${course.icon || "📚"}</span><div><strong>${esc(course.title)}</strong><small>${courseLine(course)}</small></div><button type="button" data-remove-draft="${esc(course.id)}" aria-label="Remove ${esc(course.title)}">×</button></article>`).join("") : `<div class="empty-state"><p>No courses selected.</p></div>`}</div><div class="setup-actions"><button class="btn" type="button" data-setup-back>Back</button><button class="btn primary" type="button" data-finish-setup>${selected.length ? "Finish Setup" : "Continue without courses"}</button></div></div>`;
       }
 
-      modal.querySelector(".setup-close")?.addEventListener("click", close);
+      modal.querySelector(".setup-close")?.addEventListener("click", dismiss);
       modal.querySelectorAll("[data-setup-grade]").forEach(button => button.addEventListener("click", () => { grade = button.dataset.setupGrade; render(); }));
       modal.querySelector("[data-setup-next]")?.addEventListener("click", () => { if (step === 1 && !grade) return; step += 1; render(); });
       modal.querySelectorAll("[data-setup-back]").forEach(button => button.addEventListener("click", () => { step = Math.max(1, step - 1); render(); }));
@@ -181,7 +185,7 @@
       modal.querySelector("[data-finish-setup]")?.addEventListener("click", finish);
     };
 
-    modal.addEventListener("keydown", event => { if (event.key === "Escape" && editing) close(); });
+    modal.addEventListener("keydown", event => { if (event.key === "Escape") dismiss(); });
     render();
   }
 

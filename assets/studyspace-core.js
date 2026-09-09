@@ -24,7 +24,7 @@
       studyQueue: [],
       recentStudy: [],
       confidence: {},
-      preferences: { reducedMotion: false, focusMinutes: 25 },
+      preferences: { reducedMotion: false, highContrast: false, largeText: false, readableFont: false, language: "en", focusMinutes: 25 },
       meta: { createdAt: new Date().toISOString(), migratedLegacy: false }
     };
   }

@@ -14,8 +14,9 @@ function siteNav(back = "") {
         <a href="course-library.html">Course Library</a>
         <a href="account.html?mode=signup">Create account</a>
         <button class="btn small" type="button" data-enter-guest>Continue as guest</button>
+        <a href="index.html#reviews">Reviews</a>
         <a href="feedback.html">Feedback</a>
-        <details class="nav-more"><summary>More</summary><div><a href="index.html#focus">Focus timer</a><a href="index.html#founder">Team</a><button class="nav-tour" type="button" data-start-tour>Take a tour</button></div></details>
+        <details class="nav-more"><summary>More</summary><div><a href="workspace.html?view=review">Review Center</a><a href="workspace.html?view=help">Help Center</a><a href="index.html#focus">Focus timer</a><a href="index.html#founder">Team</a><button class="nav-tour" type="button" data-start-tour>Take a tour</button></div></details>
         ${back ? `<a href="${back}">Back</a>` : ""}
       </div>
     </nav>`;
@@ -67,7 +68,7 @@ function loadScript(src, done = () => {}) {
 }
 
 function loadPlatform(done = () => {}) {
-  loadScript("assets/data/course-frameworks.js?v=4", () => loadScript("assets/data/middleton-course-library.js?v=2", () => loadScript("assets/data/full-course-content.js?v=5", () => loadScript("assets/data/aphg-unit1.js", () => loadScript("assets/data/biology-course.js", () => loadScript("assets/data/algebra2-chapter1.js", () => loadScript("assets/studyspace-core.js?v=4", done)))))));
+  loadScript("assets/data/course-frameworks.js?v=4", () => loadScript("assets/data/middleton-course-library.js?v=2", () => loadScript("assets/data/full-course-content.js?v=5", () => loadScript("assets/data/aphg-unit1.js", () => loadScript("assets/data/biology-course.js", () => loadScript("assets/data/algebra2-chapter1.js", () => loadScript("assets/studyspace-core.js?v=5", done)))))));
 }
 
 function renderSmartDashboard() {
@@ -488,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   renderTeam();
   loadPlatform(() => {
-    const modules=['assets/course-library.js?v=5','assets/data/question-bank.js','assets/data/biology-questions.js','assets/practice-v2.js?v=2','assets/learning-v2.js?v=2','assets/app-v2.js?v=4','assets/auth.bundle.js?v=2','assets/sync.js?v=3','assets/account-ui.js?v=3','assets/session-v2.js?v=2'];
+    const modules=['assets/course-library.js?v=6','assets/data/question-bank.js','assets/data/biology-questions.js','assets/practice-v2.js?v=2','assets/learning-v2.js?v=2','assets/app-v2.js?v=6','assets/auth.bundle.js?v=2','assets/sync.js?v=3','assets/account-ui.js?v=3','assets/session-v2.js?v=2'];
     const next=()=>{const src=modules.shift();if(src)loadScript(src,next);else if(!location.pathname.endsWith('account.html') && !location.search.includes('view=settings'))loadChatbot();};next();
   });
   registerPwa();
