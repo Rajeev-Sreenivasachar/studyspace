@@ -1,10 +1,10 @@
-const CACHE = "studyspace-shell-v28";
+const CACHE = "studyspace-shell-v29";
 const CORE = [
   'workspace.html', 'account.html', 'session.html', 'assets/storage-v2.js?v=2', 'assets/app-v2.css?v=7',
-  'assets/app-v2.js?v=6', 'assets/auth.bundle.js?v=2', 'assets/account-ui.js?v=3', 'assets/sync.js?v=3',
-  'assets/learning-v2.js?v=2', 'assets/practice-v2.js?v=2', 'assets/session-v2.js?v=2', 'app.js?v=24', 'styles.css?v=21',
+  'assets/app-v2.js?v=7', 'assets/auth.bundle.js?v=2', 'assets/account-ui.js?v=3', 'assets/sync.js?v=3',
+  'assets/learning-v2.js?v=2', 'assets/practice-v2.js?v=2', 'assets/session-v2.js?v=2', 'app.js?v=25', 'styles.css?v=21',
   "./", "index.html", "offline.html", "styles.css?v=15", "app.js?v=18", "manifest.webmanifest",
-  "assets/favicon.svg", "assets/chatbot.css?v=1", "assets/chatbot.js?v=3", "assets/studyspace-core.js?v=5",
+  "assets/favicon.svg", "assets/chatbot.css?v=1", "assets/chatbot.js?v=3", "assets/studyspace-core.js?v=6",
   "assets/data/course-frameworks.js?v=4", "assets/data/middleton-course-library.js?v=2", "assets/data/full-course-content.js?v=5", "assets/course-framework-ui.js?v=4", "assets/course-runtime.js?v=5", "assets/course-library.js?v=6", "styles.css?v=21",
   "assets/data/aphg-unit1.js", "assets/data/question-bank.js", "aphg.html", "aphg-topic.html",
   "aphg-material.html", "aphg-review.html", "aphg-flashcards.html", "aphg-quiz.html", "planner.html", "study.html", "feedback.html", "assets/feedback.js?v=2",

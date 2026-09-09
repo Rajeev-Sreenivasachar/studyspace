@@ -68,7 +68,7 @@ function loadScript(src, done = () => {}) {
 }
 
 function loadPlatform(done = () => {}) {
-  loadScript("assets/data/course-frameworks.js?v=4", () => loadScript("assets/data/middleton-course-library.js?v=2", () => loadScript("assets/data/full-course-content.js?v=5", () => loadScript("assets/data/aphg-unit1.js", () => loadScript("assets/data/biology-course.js", () => loadScript("assets/data/algebra2-chapter1.js", () => loadScript("assets/studyspace-core.js?v=5", done)))))));
+  loadScript("assets/data/course-frameworks.js?v=4", () => loadScript("assets/data/middleton-course-library.js?v=2", () => loadScript("assets/data/full-course-content.js?v=5", () => loadScript("assets/data/aphg-unit1.js", () => loadScript("assets/data/biology-course.js", () => loadScript("assets/data/algebra2-chapter1.js", () => loadScript("assets/studyspace-core.js?v=6", done)))))));
 }
 
 function renderSmartDashboard() {
@@ -489,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   renderTeam();
   loadPlatform(() => {
-    const modules=['assets/course-library.js?v=6','assets/data/question-bank.js','assets/data/biology-questions.js','assets/practice-v2.js?v=2','assets/learning-v2.js?v=2','assets/app-v2.js?v=6','assets/auth.bundle.js?v=2','assets/sync.js?v=3','assets/account-ui.js?v=3','assets/session-v2.js?v=2'];
+    const modules=['assets/course-library.js?v=6','assets/data/question-bank.js','assets/data/biology-questions.js','assets/practice-v2.js?v=2','assets/learning-v2.js?v=2','assets/app-v2.js?v=7','assets/auth.bundle.js?v=2','assets/sync.js?v=3','assets/account-ui.js?v=3','assets/session-v2.js?v=2'];
     const next=()=>{const src=modules.shift();if(src)loadScript(src,next);else if(!location.pathname.endsWith('account.html') && !location.search.includes('view=settings'))loadChatbot();};next();
   });
   registerPwa();
