@@ -3,7 +3,7 @@ export const genres = {
   rock: 5, electronic: 5, 'international and other': 5,
 };
 export const modes = [
-  { id: 'daily', name: 'Daily Rotation', description: 'seven questions. one shot a day.' },
+  { id: 'daily', name: 'Daily Rotation', description: 'ten questions. one shot a day.' },
   { id: 'unlimited', name: 'Unlimited', description: 'a fresh set whenever you want it.' },
   { id: 'artist', name: 'Artist Specialist', description: 'go deep on one artist’s catalog.' },
   { id: 'genre', name: 'Genre Battle', description: 'play the genres in your rotation.' },
