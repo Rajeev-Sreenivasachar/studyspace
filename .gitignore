@@ -4,4 +4,9 @@ node_modules/
 .vercel/
 dist/
 artifacts/
-assets/auth.bundle.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/

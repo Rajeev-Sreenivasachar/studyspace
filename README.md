@@ -1,133 +1,79 @@
-# StudySpace
+# songillion.
 
-StudySpace is a responsive, installable study workspace built with plain HTML, CSS, and JavaScript. It connects official-framework course maps, source-aware notes, adaptive flashcards, practice quizzes, mastery, planning, imports, focus sessions, and one Gemini-powered tutor.
+**how deep is your rotation?**
 
-## Curriculum and adaptive-learning upgrade
+Songillion is a guest-only music trivia game. Every rotation has 10 questions, 20 seconds per question, and a maximum score of 1,000.
 
-The current curriculum model keeps four layers separate: the official public framework, the prerequisite-aware learning sequence, the known class sequence, and original StudySpace teaching/practice. Student-facing records use honest statuses such as `framework-aligned` and `class-aligned`; an official framework defines scope, but is not presented as teacher material or a fully verified classroom lesson.
+| Mode | How it plays |
+| --- | --- |
+| Daily Rotation | One shared, locked set each UTC day. Players can resume an unfinished set and share a spoiler-free result. |
+| Unlimited | A random set with optional difficulty, decade, genre, and answer-type filters. |
+| Artist Specialist | Search MusicBrainz by artist name or alias and play with their verified recording and release metadata. |
+| Genre Battle | Pick one or more genres and subgenres. A narrow selection may need another genre to reach ten questions. |
 
-Algebra 2 Honors now follows the supplied Big Ideas Math order: Chapters 1–10 (Functions and Transformations; Quadratic Functions; Quadratic Equations and Complex Numbers; Polynomial Functions; Rational Exponents and Radical Functions; Exponential and Logarithmic Functions; Rational Functions; Probability; Sequences; Matrices), followed by a Course Project. The former A–F standards buckets are retained only as `legacyIds` metadata where useful; they are no longer student-facing units. Chapter 1 keeps the stable `class-1` unit ID and Topic IDs 1.1–1.6 so existing progress remains addressable.
+The game includes answer autocomplete, disambiguation, score reveals, reports, guest stats, streaks, game history, and a data deletion control. Aux Battle, public rankings, installable PWA features, and questions about samples, awards, and production credits are phase-two scope.
 
-Biology 1 Honors now follows the supplied class order for Units 1–4, including Unit 2 molecular genetics/cell division/reproduction, the Units 1–2 semester review, Unit 3 genetics/evolution/classification/human body, and Unit 4 ecology/human impact. The known order is class-aligned; teacher presentations and assignments are not invented. Biology explanations also distinguish lipid components from true repeating-monomer polymers, connect water properties to biological effects, and avoid a single universal aerobic ATP yield.
+## Run locally
 
-Every framework topic can carry `dependsOn`, `supports`, `relatedConcepts`, `standardTags`, source IDs, and a content status. `scripts/audit-curriculum.mjs` checks unique IDs, source references, prerequisite shape, content statuses, lesson availability, answer indexes, and question metadata. Run it with `npm run audit:curriculum`.
+Use Node 22 or newer and pnpm.
 
-## Full-year framework and provenance model
-
-`assets/data/course-frameworks.js` preserves the eight original detailed courses. `assets/data/middleton-course-library.js` expands that foundation into 178 courses verified from Middleton High School's latest complete school-specific programming set located (2025-2026). Official public frameworks define what belongs in each course; teacher/class materials can override the classroom order; original StudySpace material supplies copyright-safe teaching and practice. Each source has a stable ID, provenance type, priority, authority, version, scope, and official URL when one exists. Each unit and topic lists its source IDs.
-
-The reusable `assets/course-framework-ui.js` renders expandable course maps and a visible source registry. AP Human Geography, Algebra 2 Honors, and Biology 1 Honors keep their detailed class-specific Unit 1 pages and add the full-year map underneath. AICE Thinking Skills, English 1 Honors, Orchestra 1, CSIT Essentials, and CSIT Foundations use the generic subject hub. CSIT Foundations is intentionally marked as needing its exact class course code or syllabus because the local title does not uniquely identify one Florida CTE framework.
-
-The framework catalog uses current official public sources checked on August 24, 2026: Middleton/HCPS programming documents, College Board course pages, CPALMS/FDOE course and standards records, Cambridge syllabuses, Cisco public course outlines, PLTW public pathway descriptions, and Florida CTE frameworks. It stores links and original summaries only; no paid textbook chapters, past papers, or copyrighted class materials are copied. See `COURSE_LIBRARY_AUDIT.md` for the source, coverage, uncertainty, and completeness audit.
-
-## Main student flows
-
-- `index.html` — My Courses dashboard, universal search, recent progress, founder story, and focus timer
-- `course-library.html` — grade-first Middleton catalog grouped by subject, with search, filters, and add/remove dashboard controls
-- `aphg.html` — AP Human Geography Unit 1 dashboard, topic map, mastery, class materials, and study sessions
-- `aphg-topic.html?t=1.1` — reusable source-aware topic page for Topics 1.1–1.7
-- `aphg-material.html?id=teacher-1-1` — reusable class-material viewer and Study This actions
-- `aphg-flashcards.html` — topic filters, adaptive modes, persistent Know It/Still Learning state, swipe, and keyboard controls
-- `aphg-quiz.html` — 10/20/30-question, topic, weak-topic, and mistake-focused practice with full answer review
-- `aphg-review.html` — searchable review of the verified numbered vocabulary entries
-- `biology.html` — Biology 1 Honors course hub with Unit 1 mastery, source slots, and a standards-backed full-year map
-- `biology-topic.html?s=1.1` — reusable 5E sequence page for Biology Unit 1 Sequences 1.1–1.5
-- `biology-flashcards.html`, `biology-quiz.html`, and `biology-mistakes.html` — persistent adaptive practice and mistake review
-- `biology-session.html` — a guided session that starts with the weakest measured Biology sequence
-- `algebra2.html` — Algebra 2 Honors Chapter 1 hub with six-section mastery, continuation, weak skills, and mistake review
-- `algebra2-section.html?s=1.1` — reusable Learn → Visual → Worked Example → Try It → Mastery flow for Sections 1.1–1.6
-- `algebra2-practice.html`, `algebra2-flashcards.html`, and `algebra2-mistakes.html` — generated math practice, quick rule review, and misconception recovery
-- `algebra2-session.html` — a connected session beginning with the weakest measured Algebra 2 skill
-- `planner.html` — assessments, countdowns, editable plans, task completion, and focus-session handoff
-- `study.html` — pasted-text/TXT/image import, source-preserving saved sets, scan handoff, and local backup/restore
-- `csit-essentials.html` and `csit-module1.html` — existing CSIT course content, now connected to Study This and contextual tutor actions
-
-## AP Human Geography source model
-
-The Unit 1 source manifest is `assets/data/aphg-unit1.js`. Every material has a stable ID, source type, priority, topic coverage, availability status, and optional repository path. Source priority is:
-
-1. Teacher material
-2. AMSCO material
-3. Existing StudySpace notes
-4. Clearly labeled StudySpace/AI explanation
-
-The supplied brief contained verified teacher concepts for Topics 1.1 and 1.6, so those are marked as teacher material. No original PowerPoint, PDF, AMSCO file, or vocabulary document was present in the repository or attachments. The supplied vocabulary assignment contains all 46 numbered entries. Their original numbering is preserved, including the intentional repeated `Shape distortion` entry at number 41, while the stable IDs for entries 1–17 remain unchanged so prior progress survives.
-
-Place future authorized originals under `assets/materials/aphg/unit1/` with clear filenames, then update the matching material record's `repositoryPath`, `status`, and `originalAvailable` fields. Reserved teacher slots already exist for Topics 1.2, 1.3, 1.4, 1.5, and 1.7, so those sources can take priority without rebuilding Unit 1.
-
-The practice bank in `assets/data/question-bank.js` contains 46 structured StudySpace practice questions. Each has an ID, topic, type, difficulty, four choices, correct answer, explanation, related terms, and source label. They are practice questions, not claimed teacher test questions.
-
-## Biology architecture and sources
-
-`assets/data/biology-course.js` is the centralized Biology course model. Unit 1 contains five complete learning sequences: Properties of Water; Macromolecules & Enzymes; Cell Theory & Origin of Life; Cell Types, Organelles, & Membrane Transport; and Photosynthesis, Cellular Respiration, & Cell Energetics. Each follows a Pre-Class → Engage → Explore → Explain → Elaborate → Evaluate → Mastery flow and supplies structured targets, visuals, vocabulary, practice, CER work, and AI context.
-
-The known Biology Unit 1 sequence keeps its detailed 5E experience. Units 2–4 follow the supplied class order, while the shared runtime provides original framework-aligned instruction, examples, vocabulary, practice, flashcards, quizzes, and mastery. Those lessons are not presented as teacher-provided material. The supplied Biology material was a course outline rather than original teacher files, so per-sequence class-source records remain `file-needed` and source-dependent actions stay disabled. Future authorized originals belong under `assets/materials/biology/unit1/<sequence>/`, after which the matching material record can be activated without rebuilding the course pages.
-
-## Complete-course runtime
-
-`assets/data/full-course-content.js` turns framework topics into original framework-aligned lesson records with learning targets, multi-part instruction, a worked application, misconception coaching, a visual reasoning model, vocabulary, practice, and mastery-check questions. These records are not silently called teacher lessons. `subject.html`, `course-unit.html`, `course-lesson.html`, `course-flashcards.html`, `course-quiz.html`, and `course-mistakes.html` provide the shared interface while preserving the richer class-specific APHG, Biology, Algebra 2, and CSIT Module 1 pages.
-
-`assets/data/biology-questions.js` contains 36 original StudySpace questions across Sequences 1.1–1.5. They are labeled as outline-based StudySpace practice, not teacher questions.
-
-## Algebra 2 Chapter 1 architecture
-
-`assets/data/algebra2-chapter1.js` is the centralized model for Parent Functions and Transformations; Transformations of Linear and Absolute Value Functions; Modeling with Linear Functions; Solving Absolute Value Inequalities; Absolute Value Functions; and Piecewise Functions. It contains 34 measurable skills, 24 quick-review cards, reusable short lessons and worked examples, and 55 original randomized problem templates. Generated items carry a stable skill, difficulty, three progressive hints, explanation, and likely mistake category. They are StudySpace-created practice and are not claimed as teacher or textbook questions.
-
-`assets/algebra2-math.js` renders accessible, responsive SVG function graphs, scatter plots, number lines, and piecewise graphs. The six section pages use the same reusable UI and practice engine, while each section receives an appropriate interactive model: parent-family transformations, reciprocal horizontal scale, line-of-fit balancing, AND/OR number-line regions, vertex form, or piece selection.
-
-The practice engine does not expose the answer immediately. It reveals one hint at a time, checks the student's attempt, explains the likely misconception on an incorrect response, and can generate a similar problem from the same skill. Algebra context is also passed to StudySpace AI so hint, diagnosis, graph explanation, and navigation actions stay aligned with the current chapter, section, and skill.
-
-## Progress and local data
-
-`assets/studyspace-core.js` owns versioned local state in `studyspace-app-v1`. Schema version 4 adds spaced-review schedules, diagnostics, confidence ratings, bookmarks, a study queue, recent-study history, mastery recency, backup/import, and next-best-step recommendations. The V2–V4 and legacy migrations preserve prior flashcard, quiz, plan, notes, mistake, imported-set, and chatbot history; the removed Notebook UI does not delete legacy notes.
-
-Course setup is stored separately in `studyspace-course-setup-v2`. New users begin with no selected courses and complete grade-and-course onboarding; explicit selections from the former `studyspace-my-courses-v1` key migrate forward. Removing a course only changes the dashboard selection and never deletes mastery, mistakes, quiz history, flashcard progress, or other study data.
-
-Topic mastery needs at least three pieces of evidence. When enough exists, quiz performance contributes 70% and flashcard mastery contributes 30%; available components are normalized when only one evidence type exists. Older evidence receives a small bounded recency decay and can become due for refresh. Incorrect responses schedule earlier reviews, while correct retrieval expands the interval. Until enough evidence exists, the interface avoids fake mastery percentages.
-
-Unit diagnostics are short, ungraded starting-point checks. Next Best Step prioritizes due review, measured weak areas, unmet prerequisites, and then the next unstarted lesson. Lessons also support confidence ratings, saving, a study queue, grouped mistake retry, and Teach Me From Zero using the topic's actual prerequisite graph and source-aware lesson context. The homepage shows due reviews, queued items, recent study, 10-minute Quick Study, and weekly review. The planner uses selected canonical course records instead of a second hardcoded subject array.
-
-Assessments, generated plan tasks, task completion, quiz attempts, question performance, flashcard progress, imported study sets, notes, and completed focus sessions are stored on the current device. There is no user account or cross-device sync yet.
-
-## StudySpace AI
-
-The existing Gemini backend remains the single AI route at `api/chat.js`; the API key never enters frontend JavaScript. The tutor can use visible page text or the explicitly selected source, maintain separate local chats by subject, interpret commands such as `quiz me on Topic 1.6` and `start a 15-minute focus session`, navigate resources, scroll the page, and accept PNG/JPEG/WebP screenshots under 2.5 MB.
-
-Set `GEMINI_API_KEY` in the Vercel project's Production, Preview, and Development environments. For local serverless development, copy `.env.example` to an untracked `.env.local`. The backend currently uses the stable `gemini-3.5-flash` model through Google's official `@google/genai` SDK.
-
-## Feedback delivery
-
-`feedback.html` supports content, quiz, class-update, upcoming-test, bug, feature, and other reports. `api/feedback.js` validates input, uses a honeypot and per-IP rate limit, keeps page/question context out of the visible form, and sends one message to every address in `FEEDBACK_EMAILS` through Resend. Configure these Vercel variables in Production, Preview, and Development:
-
-```text
-RESEND_API_KEY=...
-FEEDBACK_FROM_EMAIL=StudySpace <feedback@a-domain-you-verified-with-resend.example>
-FEEDBACK_EMAILS=rsreenivasachar27@gmail.com,rudymakesh2012@gmail.com
+```shell
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-The repository contains no mail provider secret. Feedback returns a clear configuration error until all delivery variables are present; it does not fall back to a fake success or `mailto:` link.
+Open [the local game](http://localhost:3000). An environment file is optional for local play. An unconfigured local server uses an in-memory store. Reloading the page resumes an active game while that server stays running. Completed game history also has a browser copy. Local reports are kept in server memory until restart.
 
-## Team
+## Architecture
 
-The public team section identifies Rajeev Sreenivasachar as Founder & President and Rudhran Makesh as Vice President, with only the supplied role information and Telegram links. It does not invent a biography for Rudhran.
+- `src/app` contains Next.js App Router pages, original icons and social preview, and the server-side game API.
+- `src/components` contains the accessible game interface, countdown, results, and guest settings.
+- `src/server/questions.ts` generates questions from supplied catalog records, requires at least six distinct eligible answers, normalizes matches, and locks scores.
+- `src/server/play.ts` enforces the 20-second deadline and advances rounds using a version-checked update. The client sees the prompt and prior results. The server keeps the eligible answer pools and score data.
+- `src/server/musicbrainz.ts` implements live artist discovery and a bounded recording lookup. The provider uses MusicBrainz IDs, a named User-Agent, a request queue that spaces requests, timeout and throttling handling, and cached results. The app falls back to the starter catalog during provider failures.
+- `src/server/store.ts` supports local memory and Supabase. Individual daily snapshots are insert-only. Each guest has one daily game per date.
+- `src/data/catalog.json` contains a checked-in snapshot with 60 release groups, 842 recordings, and 914 positive ListenBrainz listener counts across tracks, artists, and releases. The starter data powers Daily, Unlimited, and Genre Battle.
 
-## Intentional limits
+The default genre mix is weighted toward hip-hop (35%) and R&B/soul (30%), followed by pop and alternative/indie (10% each), and rock, electronic, and international/other (5% each). Edit the weights in `src/lib/model.ts`. Individual sets depend on the verified pools, so the percentages apply to sampling over many games.
 
-- Guest mode and device-local storage remain the default. No cloud account, cloud sync, admin inbox, or authentication system is claimed.
-- PDF and PowerPoint parsing is not claimed in the browser importer. Pasted text, TXT, PNG, JPEG, and WebP use the supported flow.
-- Later teacher-specific notes, assignments, tests, repertoire, and classroom pacing remain empty until authorized class materials are supplied.
-- Generic framework-aligned records are an original starting point, not a substitute for teacher materials or a claim that every lesson has been teacher-verified.
+## Music and scoring
 
-## Offline and installation
+- The snapshot contains MusicBrainz titles, IDs, artist credits, official edition dates, and track lists. Genre and subgenre labels in the snapshot are curated. Date questions ask about a release edition represented in the pool. [MusicBrainz API](https://musicbrainz.org/doc/MusicBrainz_API) · [Rate limits](https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting) · [Data license](https://musicbrainz.org/doc/About/Data_License)
+- The catalog script batches public ListenBrainz listener counts by MusicBrainz ID. A missing or zero count does not become evidence of obscurity. [ListenBrainz API and rate limits](https://listenbrainz.readthedocs.io/en/latest/users/api/) · [Popularity endpoints](https://listenbrainz.readthedocs.io/en/latest/users/api/popularity.html)
+- Measured answers are ranked by distinct listener count among eligible answers with measurements. Tied counts receive the midpoint of their ranks. A score between 1 and 100 follows from the rank, with lower listening counts scoring higher. When track or album data is insufficient, an artist familiarity estimate is constrained to the middle of the scale, and an answer without a usable signal earns 51. Passes, wrong answers, and timeouts earn zero.
+- Each new hosted Daily set can blend listener ranks with recent Daily answer frequencies once a question has at least 30 observations and four distinct observed answers. Aggregation counts distinct guests within the past 90 days. Daily scores stay fixed after the day's snapshot is created.
+- Autocomplete distinguishes artist and release. Typo suggestions must be selected before they can score. Selected IDs and typed answers both use the server's eligible answer pool.
+- The starter catalog covers a sample of verified releases. Artist Specialist extends it through live search, with coverage depending on the available recording and release records. Use the report action for a legitimate answer missing from the pool.
+- Last.fm was evaluated but requires an API account and has separate terms and discretionary limits. Wikidata can supplement future verified fact types. Cover Art Archive provides access to album metadata and art, with artwork rights determined separately. This version uses original vinyl visuals. [Last.fm API terms](https://www.last.fm/api/tos) · [Wikidata data access](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Cover Art Archive API](https://musicbrainz.org/doc/Cover_Art_Archive/API)
 
-`manifest.webmanifest` and `sw.js` provide an installable app shell. Core study pages and static data are cached; navigation uses the network first and falls back to cache or `offline.html`. The `/api` route is never cached, and the offline page explains that live AI requires an internet connection.
+Refresh the snapshot with `pnpm catalog`, then check the changes and rerun the tests. The script uses public metadata requests with delays and produces the checked-in fallback. Existing daily snapshots retain their locked questions.
 
-## Development and verification
+## Supabase and Vercel
 
-Serve the repository over HTTP rather than opening HTML files directly so the service worker can register. Then run:
+Apply `supabase/migrations/202612080001_songillion.sql` to a disposable or staging database first. In the existing Supabase project, apply only this migration using the SQL editor or your normal managed migration procedure. It creates four Songillion tables and server-only functions for rate limiting, scoring aggregates, and data deletion. Client roles have no privileges on the game tables. Server access uses the service role. The migration leaves existing project tables and users intact.
 
-```sh
-npm test
+Configure these as Vercel server-side variables:
+
+| Variable | Role |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase credential for Songillion’s tables. |
+| `SONGILLION_SESSION_SECRET` | Stable random signing secret with at least 32 characters. Keep separate values in Preview and Production. |
+| `MUSIC_USER_AGENT` | Optional provider User-Agent with a project contact URL or address. |
+| `ENABLE_EXPERIMENTAL_COREPACK` | Set to `1` on Vercel to use the repository’s pinned pnpm version. |
+
+The inherited `GEMINI_API_KEY`, `SUPABASE_PUBLISHABLE_KEY`, and Resend/feedback settings can stay in project settings. Songillion uses metadata generation, guest sessions, and database-backed reports. Review new reports in `songillion_reports`. Keep all real values in Vercel or an ignored local environment file.
+
+Use the Next.js preset with `pnpm build`. After configuring a Preview environment, verify a full Daily game, a live Artist Specialist search, page reload during a round, and game-data deletion there before promoting the branch. Local builds and Postgres compatibility tests can run with zero hosted credentials. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
+
+## Verification
+
+```shell
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm test:browser
 ```
 
-The test validates all 178 Middleton-verified course records, 3,154 generated library lessons, the eight preserved course frameworks, source priority and provenance, AP/AICE counts, the seven APHG units, the 14 Cisco IT Essentials modules, honest ambiguous-course handling, all 46 sequential APHG assignment entries, the original 46-question APHG bank, all five Biology sequences, 36 Biology questions, all six Algebra 2 sections, randomized generator self-checks, 24 Algebra cards, source availability rules, migration hooks, required pages, and local HTML asset links.
+Unit and integration tests cover mode generation, metadata filters, duplicate titles, typo confirmation, deadline checks, scoring, history, and local Postgres grants and RLS. The browser tests use installed Chrome and verify mobile and desktop layouts, gameplay, timeout, route navigation, and guest data flows. The production build output is used by the browser suite.
