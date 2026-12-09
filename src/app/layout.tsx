@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Disc3, Headphones, Settings2 } from 'lucide-react';
 import { MotionPreference } from '@/components/account-free';
+import { browserSaveMode } from '@/lib/hosting';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/space-grotesk';
 import './globals.css';
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#111016' };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>
+  return <html lang="en" data-browser-save={browserSaveMode() ? 'true' : undefined}><body>
     <MotionPreference />
     <a className="skip-link" href="#content">Skip to content</a>
     <header className="site-header">

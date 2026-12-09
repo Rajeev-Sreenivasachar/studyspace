@@ -2,12 +2,14 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import type { NextRequest, NextResponse } from 'next/server';
 import { Problem } from './input';
 import { idPattern } from './normalize';
+import { deploymentSecret, portableScope } from './portable';
 
 const local = globalThis as typeof globalThis & { songillionSessionKey?: string };
 const cookie = 'songillion_guest';
 
 function sign(value: string) {
-  const key = process.env.SONGILLION_SESSION_SECRET || (process.env.VERCEL ? '' : (local.songillionSessionKey ??= randomBytes(32).toString('hex')));
+  const key = portableScope.getStore() ? deploymentSecret() :
+    process.env.SONGILLION_SESSION_SECRET || (process.env.VERCEL ? '' : (local.songillionSessionKey ??= randomBytes(32).toString('hex')));
   if (key.length < 32) throw new Problem(503, 'Guest sessions are temporarily unavailable.');
   return createHmac('sha256', key).update(value).digest('hex');
 }
@@ -17,6 +19,8 @@ export function fingerprint(ip: string) {
 }
 
 export function session(request: NextRequest) {
+  const scope = portableScope.getStore();
+  if (scope) return { id: scope.player, fresh: false };
   const [id, signature] = request.cookies.get(cookie)?.value.split('.') ?? [];
   if (id && signature && idPattern.test(id) && /^[0-9a-f]{64}$/.test(signature)) {
     const expected = sign('guest:' + id);

@@ -69,7 +69,7 @@ test('unlimited, genre and artist modes start and recover the active round', asy
   await page.getByRole('button', { name: 'Report answer' }).click();
   await page.getByLabel('What answer should count?').fill('Test answer report from Playwright.');
   await page.getByRole('button', { name: 'Send report' }).click();
-  await expect(page.getByText('Report saved.')).toBeVisible();
+  await expect(page.getByText(/^(Report saved|Note saved on this device)\.$/)).toBeVisible();
 
   await page.goto('/play/genre');
   await page.getByRole('button', { name: 'Hip-hop', exact: true }).click();
@@ -108,5 +108,5 @@ test('info pages, art metadata and feedback work', async ({ page, request }) => 
   await page.goto('/feedback');
   await page.getByLabel('Your feedback').fill('QA test message from a local browser.');
   await page.getByRole('button', { name: 'Send feedback' }).click();
-  await expect(page.getByText('Feedback saved. Thanks for sending it.')).toBeVisible();
+  await expect(page.getByText(/^(Feedback saved\. Thanks for sending it|Note saved on this device)\.$/)).toBeVisible();
 });

@@ -287,10 +287,10 @@ export function Game({ mode }: { mode: Mode }) {
   function reportAnswer(event: FormEvent) {
     event.preventDefault();
     if (!game) return;
-    void request('report', { game: game.id, round: game.cursor - 1, message: report }, () => {
+    void request<{ deviceOnly?: boolean }>('report', { game: game.id, round: game.cursor - 1, message: report }, result => {
       setReport('');
       setReportOpen(false);
-      setReportStatus('Report saved.');
+      setReportStatus(result.deviceOnly ? 'Note saved on this device.' : 'Report saved.');
     });
   }
 

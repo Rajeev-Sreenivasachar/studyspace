@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import type { Grade, History, Mode } from '@/lib/model';
 import type { Frequencies, LockedQuestion } from './questions';
 import { Problem } from './input';
+import { portableScope } from './portable';
 
 export type GameState = {
   mode: Mode;
@@ -31,6 +32,7 @@ type Database = {
 };
 
 function connection() {
+  if (portableScope.getStore()) return null;
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (url && key) return createClient<Database>(url, key, { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } });
@@ -46,6 +48,7 @@ type Memory = {
 };
 const shared = globalThis as typeof globalThis & { songillionStore?: Memory };
 const memory: Memory = shared.songillionStore ??= { games: new Map(), days: new Map(), reports: [], limits: new Map() };
+const currentGames = () => portableScope.getStore()?.games ?? memory.games;
 
 export async function daily(day: string, build?: () => Promise<LockedQuestion[]>): Promise<LockedQuestion[] | undefined> {
   const db = connection();
@@ -70,7 +73,7 @@ export async function daily(day: string, build?: () => Promise<LockedQuestion[]>
 export async function game(player: string, id: string): Promise<GameRecord | undefined> {
   const db = connection();
   if (!db) {
-    const existing = memory.games.get(id);
+    const existing = currentGames().get(id);
     return existing?.player === player ? existing : undefined;
   }
   const result = await db.from('songillion_games').select('id,player,day,version,state,completed_at').eq('player', player).eq('id', id).maybeSingle();
@@ -81,9 +84,10 @@ export async function game(player: string, id: string): Promise<GameRecord | und
 export async function addGame(record: GameRecord): Promise<GameRecord> {
   const db = connection();
   if (!db) {
-    const existing = record.day && [...memory.games.values()].find(row => row.player === record.player && row.day === record.day);
+    const games = currentGames();
+    const existing = record.day && [...games.values()].find(row => row.player === record.player && row.day === record.day);
     if (existing) return existing;
-    memory.games.set(record.id, record);
+    games.set(record.id, record);
     return record;
   }
   const result = await db.from('songillion_games').insert(record);
@@ -98,8 +102,9 @@ export async function saveGame(previous: GameRecord, change: Pick<GameRecord, 's
   const db = connection();
   const next = { ...previous, ...change, version: previous.version + 1 };
   if (!db) {
-    if (memory.games.get(previous.id)?.version !== previous.version) return undefined;
-    memory.games.set(next.id, next);
+    const games = currentGames();
+    if (games.get(previous.id)?.version !== previous.version) return undefined;
+    games.set(next.id, next);
     return next;
   }
   const result = await db.from('songillion_games').update({ ...change, version: next.version })
@@ -158,6 +163,7 @@ export async function playerFrequencies(): Promise<Record<string, Frequencies>> 
 }
 
 export async function writeReport(report: Report) {
+  if (portableScope.getStore()) return;
   const db = connection();
   if (!db) {
     memory.reports.push(report);

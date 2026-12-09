@@ -3,6 +3,7 @@ import { utcDay, type GameView, type Grade, type Selection } from '@/lib/model';
 import { candidates, catalog } from './catalog';
 import { Problem, ROUNDS, ROUND_MS } from './input';
 import { catalogForArtist } from './musicbrainz';
+import { portableScope } from './portable';
 import { buildGame, grade, publicQuestion, suggest, type AnswerInput, type LockedQuestion } from './questions';
 import { addGame, daily, game, playerFrequencies, saveGame, totalScore, type GameRecord } from './store';
 
@@ -14,7 +15,7 @@ const globalCandidates = {
 
 async function questions(record: GameRecord): Promise<LockedQuestion[]> {
   if (record.completed_at) return [];
-  const result = record.day ? await daily(record.day) : record.state.questions;
+  const result = record.state.questions ?? (record.day ? await daily(record.day) : undefined);
   if (!result) throw new Problem(503, 'The questions could not be loaded.');
   return result;
 }
@@ -34,7 +35,8 @@ export async function startGame(player: string, selection: Selection) {
   let locked: LockedQuestion[] | undefined;
   const day = selection.mode === 'daily' ? utcDay() : null;
   if (day) {
-    await daily(day, async () => buildGame(catalog, selection, 'daily:' + day, await playerFrequencies()));
+    const existing = await daily(day, async () => buildGame(catalog, selection, 'daily:' + day, await playerFrequencies()));
+    if (portableScope.getStore()) locked = existing;
   } else {
     let source = catalog;
     if (selection.mode === 'artist') {

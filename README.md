@@ -50,6 +50,10 @@ Refresh the snapshot with `pnpm catalog`, then check the changes and rerun the t
 
 ## Supabase and Vercel
 
+The no-database release runs automatically on Vercel while the server-role key is absent. It also runs locally with `SONGILLION_BROWSER_SAVE=1` at build and start. Scores, streaks, progress, and feedback notes stay in the browser. The server authenticates encrypted saves and uses its clock for scoring. A new deployment can expire an in-progress save unless a stable `SONGILLION_SESSION_SECRET` is configured. Historical results remain on the browser. Browser saves can be copied or reset by the player, so this mode is for casual play.
+
+For durable hosted storage, configure Supabase as follows.
+
 Apply `supabase/migrations/202612080001_songillion.sql` to a disposable or staging database first. In the existing Supabase project, apply only this migration using the SQL editor or your normal managed migration procedure. It creates four Songillion tables and server-only functions for rate limiting, scoring aggregates, and data deletion. Client roles have no privileges on the game tables. Server access uses the service role. The migration leaves existing project tables and users intact.
 
 Configure these as Vercel server-side variables:

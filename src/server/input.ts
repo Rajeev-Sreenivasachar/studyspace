@@ -44,7 +44,7 @@ export function selection(body: Record<string, unknown>): Selection {
   };
 }
 
-export async function readBody(request: Request) {
+export async function readBody(request: Request, bytes = 4096) {
   if (!request.headers.get('content-type')?.startsWith('application/json')) throw new Problem(415, 'Expected JSON.');
   const reader = request.body?.getReader();
   if (!reader) throw new Problem(400, 'Missing request body.');
@@ -56,7 +56,7 @@ export async function readBody(request: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       length += value.byteLength;
-      if (length > 4096) {
+      if (length > bytes) {
         await reader.cancel();
         throw new Problem(413, 'Request is too large.');
       }

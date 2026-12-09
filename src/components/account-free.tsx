@@ -97,9 +97,9 @@ export function Feedback() {
       const params = new URLSearchParams(window.location.search);
       const game = params.get('game');
       const round = params.get('round');
-      await api('report', { message, ...(game && round !== null ? { game, round } : {}) });
+      const result = await api<{ deviceOnly?: boolean }>('report', { message, ...(game && round !== null ? { game, round } : {}) });
       setMessage('');
-      setStatus('Feedback saved. Thanks for sending it.');
+      setStatus(result.deviceOnly ? 'Note saved on this device.' : 'Feedback saved. Thanks for sending it.');
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Could not save feedback.'); }
     finally { setBusy(false); }
   }
